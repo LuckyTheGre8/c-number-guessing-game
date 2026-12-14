@@ -46,7 +46,7 @@ int read_int_in_range(const char *prompt, int min, int max)
 
         if (value < min || value > max)
         {
-            printf("Out of range! Please enter a number between %d and %d.\n", min, max);
+            printf("  [!] Out of range. Enter a number from %d to %d.\n", min, max);
             continue;
         }
 
@@ -54,22 +54,34 @@ int read_int_in_range(const char *prompt, int min, int max)
     }
 }
 
+void print_banner(void)
+{
+    printf("\n");
+    printf("+------------------------------------------+\n");
+    printf("|          NUMBER GUESSING GAME            |\n");
+    printf("|       Guess the secret number in C       |\n");
+    printf("+------------------------------------------+\n");
+}
+
 Difficulty choose_difficulty(void)
 {
     int count = (int)(sizeof(DIFFICULTIES) / sizeof(DIFFICULTIES[0]));
 
-    printf("\nSelect Difficulty:\n");
+    printf("\n+------------------------------------------+\n");
+    printf("|            SELECT DIFFICULTY             |\n");
+    printf("+------------------------------------------+\n");
     for (int i = 0; i < count; i++)
     {
-        printf("  %d) %-6s (%d-%d, %d guesses)\n",
+        printf("|  [%d] %-6s | Range: %3d-%-3d | %2d guesses |\n",
                i + 1,
                DIFFICULTIES[i].name,
                DIFFICULTIES[i].min,
                DIFFICULTIES[i].max,
                DIFFICULTIES[i].max_guesses);
     }
+    printf("+------------------------------------------+\n");
 
-    int choice = read_int_in_range("Choose (1-3): ", 1, count);
+    int choice = read_int_in_range("Choose difficulty (1-3): ", 1, count);
     return DIFFICULTIES[choice - 1];
 }
 
@@ -78,33 +90,37 @@ int play_round(Difficulty level)
     int n = rand() % (level.max - level.min + 1) + level.min;
     int attempts = 0;
 
-    printf("\n[%s] I'm thinking of a number between %d and %d.\n",
-           level.name, level.min, level.max);
-    printf("You have %d guesses.\n", level.max_guesses);
+    printf("\n--------------------------------------------\n");
+    printf("Mode: %s | Range: %d-%d | Max Guesses: %d\n",
+           level.name, level.min, level.max, level.max_guesses);
+    printf("--------------------------------------------\n");
 
     while (attempts < level.max_guesses)
     {
-        printf("\nAttempt %d of %d\n", attempts + 1, level.max_guesses);
-        int guess = read_int_in_range("Enter your guess: ", level.min, level.max);
+        char prompt[48];
+        snprintf(prompt, sizeof(prompt), "[Attempt %d/%d] Your guess: ",
+                 attempts + 1, level.max_guesses);
+
+        int guess = read_int_in_range(prompt, level.min, level.max);
         attempts++;
 
         if (n > guess)
         {
-            printf("Too low! Try a higher number.\n");
+            printf("  -> [LOW]  Too low! Try a higher number.\n");
         }
         else if (n < guess)
         {
-            printf("Too high! Try a lower number.\n");
+            printf("  -> [HIGH] Too high! Try a lower number.\n");
         }
         else
         {
-            printf("Correct! You guessed the secret number in %d %s!\n",
-                   attempts, attempts == 1 ? "attempt" : "attempts");
+            printf("\n  *** [WIN] Correct! You got %d in %d %s! ***\n",
+                   n, attempts, attempts == 1 ? "attempt" : "attempts");
             return attempts;
         }
     }
 
-    printf("\nOut of guesses! The secret number was %d.\n", n);
+    printf("\n  [GAME OVER] Out of guesses! The secret number was %d.\n", n);
     return 0;
 }
 
@@ -137,19 +153,27 @@ int ask_play_again(void)
 
 void print_stats(const GameStats *stats)
 {
-    printf("\n--- Session Summary ---\n");
-    printf("Rounds played : %d\n", stats->rounds_played);
-    printf("Rounds won    : %d\n", stats->rounds_won);
+    int win_rate = stats->rounds_played > 0
+                       ? (stats->rounds_won * 100) / stats->rounds_played
+                       : 0;
+
+    printf("\n+------------------------------------------+\n");
+    printf("|             SESSION SUMMARY              |\n");
+    printf("+------------------------------------------+\n");
+    printf("|  Rounds played : %-23d |\n", stats->rounds_played);
+    printf("|  Rounds won    : %-23d |\n", stats->rounds_won);
+    printf("|  Win rate      : %3d%%%-19s |\n", win_rate, "");
     if (stats->rounds_won > 0)
     {
-        printf("Best score    : %d %s\n",
+        printf("|  Best score    : %-2d %-20s |\n",
                stats->best_attempts,
                stats->best_attempts == 1 ? "attempt" : "attempts");
     }
     else
     {
-        printf("Best score    : N/A\n");
+        printf("|  Best score    : %-23s |\n", "N/A");
     }
+    printf("+------------------------------------------+\n");
 }
 
 int main(void)
@@ -157,7 +181,7 @@ int main(void)
     srand((unsigned int)time(NULL));
     GameStats stats = {0, 0, 0};
 
-    printf("=== Number Guessing Game ===\n");
+    print_banner();
 
     do
     {
