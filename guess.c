@@ -10,6 +10,13 @@ typedef struct
     int max_guesses;
 } Difficulty;
 
+typedef struct
+{
+    int rounds_played;
+    int rounds_won;
+    int best_attempts;
+} GameStats;
+
 static const Difficulty DIFFICULTIES[] = {
     {"Easy", 1, 50, 10},
     {"Medium", 1, 100, 7},
@@ -128,18 +135,47 @@ int ask_play_again(void)
     }
 }
 
+void print_stats(const GameStats *stats)
+{
+    printf("\n--- Session Summary ---\n");
+    printf("Rounds played : %d\n", stats->rounds_played);
+    printf("Rounds won    : %d\n", stats->rounds_won);
+    if (stats->rounds_won > 0)
+    {
+        printf("Best score    : %d %s\n",
+               stats->best_attempts,
+               stats->best_attempts == 1 ? "attempt" : "attempts");
+    }
+    else
+    {
+        printf("Best score    : N/A\n");
+    }
+}
+
 int main(void)
 {
     srand((unsigned int)time(NULL));
+    GameStats stats = {0, 0, 0};
 
     printf("=== Number Guessing Game ===\n");
 
     do
     {
         Difficulty level = choose_difficulty();
-        play_round(level);
+        int result = play_round(level);
+        stats.rounds_played++;
+
+        if (result > 0)
+        {
+            stats.rounds_won++;
+            if (stats.best_attempts == 0 || result < stats.best_attempts)
+            {
+                stats.best_attempts = result;
+            }
+        }
     } while (ask_play_again());
 
+    print_stats(&stats);
     printf("\nThanks for playing! Goodbye.\n");
     return 0;
 }
