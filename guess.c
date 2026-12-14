@@ -2,22 +2,17 @@
 #include <stdlib.h>
 #include <time.h>
 
-void clear_input(void) {
+void clear_input(void)
+{
     int ch;
     while ((ch = getchar()) != '\n' && ch != EOF) {}
 }
 
-int main(void)
+int read_guess(int min, int max)
 {
     int guess = 0;
-    int attempts = 0;
-    srand((unsigned int)time(NULL));
-    int n = rand() % 100 + 1;
 
-    printf("=== Number Guessing Game ===\n");
-    printf("I'm thinking of a number between 1 and 100.\n");
-
-    do
+    while (1)
     {
         printf("Enter your guess: ");
         if (scanf("%d", &guess) != 1)
@@ -27,14 +22,28 @@ int main(void)
             continue;
         }
 
-        if (guess < 1 || guess > 100)
+        if (guess < min || guess > max)
         {
-            printf("Out of range! Please enter a number between 1 and 100.\n");
+            printf("Out of range! Please enter a number between %d and %d.\n", min, max);
             continue;
         }
 
+        return guess;
+    }
+}
+
+int play_round(int min, int max)
+{
+    int n = rand() % (max - min + 1) + min;
+    int guess = 0;
+    int attempts = 0;
+
+    printf("I'm thinking of a number between %d and %d.\n", min, max);
+
+    do
+    {
+        guess = read_guess(min, max);
         attempts++;
-        
 
         if (n > guess)
         {
@@ -50,6 +59,16 @@ int main(void)
                    attempts, attempts == 1 ? "attempt" : "attempts");
         }
     } while (guess != n);
+
+    return attempts;
+}
+
+int main(void)
+{
+    srand((unsigned int)time(NULL));
+
+    printf("=== Number Guessing Game ===\n");
+    play_round(1, 100);
 
     return 0;
 }
