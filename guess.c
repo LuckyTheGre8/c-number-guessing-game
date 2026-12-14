@@ -5,6 +5,7 @@
 int main(void)
 {
     int guess;
+    int attempts = 0;
     srand((unsigned int)time(NULL));
     int n = rand() % 100 + 1;
 
@@ -15,6 +16,7 @@ int main(void)
     {
         printf("Enter your guess: ");
         scanf("%d", &guess);
+        attempts++;
 
         if (n > guess)
         {
@@ -26,10 +28,10 @@ int main(void)
         }
         else
         {
-            printf("Correct! You guessed the secret number!\n");
+            printf("Correct! You guessed the secret number in %d %s!\n",
+                   attempts, attempts == 1 ? "attempt" : "attempts");
         }
     } while (guess != n);
-
 
     return 0;
 }
