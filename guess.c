@@ -2,9 +2,14 @@
 #include <stdlib.h>
 #include <time.h>
 
+void clear_input(void) {
+    int ch;
+    while ((ch = getchar()) != '\n' && ch != EOF) {}
+}
+
 int main(void)
 {
-    int guess;
+    int guess = 0;
     int attempts = 0;
     srand((unsigned int)time(NULL));
     int n = rand() % 100 + 1;
@@ -15,8 +20,21 @@ int main(void)
     do
     {
         printf("Enter your guess: ");
-        scanf("%d", &guess);
+        if (scanf("%d", &guess) != 1)
+        {
+            clear_input();
+            printf("Invalid input! Please enter a whole number.\n");
+            continue;
+        }
+
+        if (guess < 1 || guess > 100)
+        {
+            printf("Out of range! Please enter a number between 1 and 100.\n");
+            continue;
+        }
+
         attempts++;
+        
 
         if (n > guess)
         {
