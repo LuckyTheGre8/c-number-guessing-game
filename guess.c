@@ -63,12 +63,44 @@ int play_round(int min, int max)
     return attempts;
 }
 
+int ask_play_again(void)
+{
+    char choice = '\0';
+
+    while (1)
+    {
+        printf("\nPlay again? (y/n): ");
+        if (scanf(" %c", &choice) != 1)
+        {
+            clear_input();
+            return 0;
+        }
+        clear_input();
+
+        if (choice == 'y' || choice == 'Y')
+        {
+            return 1;
+        }
+        if (choice == 'n' || choice == 'N')
+        {
+            return 0;
+        }
+
+        printf("Please enter 'y' or 'n'.\n");
+    }
+}
+
 int main(void)
 {
     srand((unsigned int)time(NULL));
 
     printf("=== Number Guessing Game ===\n");
-    play_round(1, 100);
 
+    do
+    {
+        play_round(1, 100);
+    } while (ask_play_again());
+
+    printf("\nThanks for playing! Goodbye.\n");
     return 0;
 }
